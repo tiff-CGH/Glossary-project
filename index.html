@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glossary</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1.5rem 2rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .search-bar {
+      padding: 1.25rem 2rem;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .search-bar input {
+      width: 100%;
+      max-width: 600px;
+      padding: 0.6rem 1rem 0.6rem 2.5rem;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 0.7rem center;
+      transition: border-color 0.15s;
+    }
+
+    .search-bar input:focus {
+      border-color: #6366f1;
+      background-color: #fff;
+    }
+
+    .count {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    main {
+      padding: 1.5rem 2rem;
+      max-width: 900px;
+    }
+
+    .term-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      transition: box-shadow 0.15s;
+    }
+
+    .term-card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .abbr {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #6366f1;
+      min-width: 5rem;
+      flex-shrink: 0;
+    }
+
+    .full-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1e293b;
+      min-width: 14rem;
+      flex-shrink: 0;
+    }
+
+    .definition {
+      font-size: 0.875rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .no-results {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      padding: 2rem 0;
+    }
+
+    mark {
+      background: #fef08a;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Glossary</h1>
+</header>
+
+<div class="search-bar">
+  <input type="search" id="search" placeholder="Search abbreviations, terms, or definitions…" autofocus />
+  <div class="count" id="count"></div>
+</div>
+
+<main id="list"></main>
+
+<script>
+const terms = [
+  { abbr: "API",   full: "Application Programming Interface",      def: "A set of rules that allows different software applications to communicate with each other." },
+  { abbr: "CDN",   full: "Content Delivery Network",               def: "A distributed network of servers that delivers web content to users based on their geographic location." },
+  { abbr: "CLI",   full: "Command-Line Interface",                 def: "A text-based interface used to interact with software and operating systems by typing commands." },
+  { abbr: "CORS",  full: "Cross-Origin Resource Sharing",          def: "A browser mechanism that allows or restricts web pages from making requests to a different domain." },
+  { abbr: "CPU",   full: "Central Processing Unit",                def: "The primary component of a computer that executes instructions from programs." },
+  { abbr: "CRUD",  full: "Create, Read, Update, Delete",           def: "The four basic operations performed on persistent data in database applications." },
+  { abbr: "CSS",   full: "Cascading Style Sheets",                 def: "A stylesheet language used to describe the presentation and layout of HTML documents." },
+  { abbr: "DNS",   full: "Domain Name System",                     def: "A hierarchical system that translates human-readable domain names into IP addresses." },
+  { abbr: "DOM",   full: "Document Object Model",                  def: "A programming interface for web documents that represents the page as a tree of objects." },
+  { abbr: "DRY",   full: "Don't Repeat Yourself",                  def: "A software principle that encourages reducing repetition of code by abstracting common logic." },
+  { abbr: "EOF",   full: "End of File",                            def: "A condition indicating that no more data can be read from a file or stream." },
+  { abbr: "FIFO",  full: "First In, First Out",                    def: "A data structure principle where the first element added is the first one removed (e.g., a queue)." },
+  { abbr: "GPU",   full: "Graphics Processing Unit",               def: "A specialized processor designed to accelerate graphics rendering and parallel computations." },
+  { abbr: "GUI",   full: "Graphical User Interface",               def: "A visual interface that allows users to interact with software through graphical elements." },
+  { abbr: "HTML",  full: "HyperText Markup Language",              def: "The standard markup language used to create the structure of web pages." },
+  { abbr: "HTTP",  full: "HyperText Transfer Protocol",            def: "The foundational protocol used for transmitting data over the web." },
+  { abbr: "HTTPS", full: "HyperText Transfer Protocol Secure",     def: "An encrypted version of HTTP that uses TLS/SSL to secure communications." },
+  { abbr: "IDE",   full: "Integrated Development Environment",     def: "A software application that provides comprehensive tools for software development in one place." },
+  { abbr: "IP",    full: "Internet Protocol",                      def: "A set of rules governing the format of data sent over the internet or a local network." },
+  { abbr: "JSON",  full: "JavaScript Object Notation",             def: "A lightweight data-interchange format that is easy for humans to read and write." },
+  { abbr: "LIFO",  full: "Last In, First Out",                     def: "A data structure principle where the last element added is the first one removed (e.g., a stack)." },
+  { abbr: "MVP",   full: "Minimum Viable Product",                 def: "A product with just enough features to satisfy early users and provide feedback for future development." },
+  { abbr: "MVC",   full: "Model-View-Controller",                  def: "A software design pattern that separates an application into three interconnected components." },
+  { abbr: "OOP",   full: "Object-Oriented Programming",            def: "A programming paradigm based on the concept of objects containing data and behavior." },
+  { abbr: "ORM",   full: "Object-Relational Mapping",              def: "A technique that lets you query and manipulate a database using an object-oriented paradigm." },
+  { abbr: "OS",    full: "Operating System",                       def: "System software that manages hardware and software resources and provides common services." },
+  { abbr: "RAM",   full: "Random Access Memory",                   def: "A form of volatile computer memory used to store working data and machine code currently in use." },
+  { abbr: "REST",  full: "Representational State Transfer",        def: "An architectural style for distributed hypermedia systems, commonly used for web APIs." },
+  { abbr: "SDK",   full: "Software Development Kit",               def: "A collection of tools, libraries, and documentation for building software on a specific platform." },
+  { abbr: "SQL",   full: "Structured Query Language",              def: "A domain-specific language used for managing and querying relational databases." },
+  { abbr: "SSH",   full: "Secure Shell",                           def: "A cryptographic network protocol for securely operating network services over an unsecured network." },
+  { abbr: "SSL",   full: "Secure Sockets Layer",                   def: "A standard security protocol for establishing encrypted links between a server and client." },
+  { abbr: "TCP",   full: "Transmission Control Protocol",          def: "A core internet protocol that provides reliable, ordered delivery of data between applications." },
+  { abbr: "TLS",   full: "Transport Layer Security",               def: "A cryptographic protocol that provides secure communication over a computer network." },
+  { abbr: "UI",    full: "User Interface",                         def: "The visual elements through which a user interacts with a device or software application." },
+  { abbr: "URI",   full: "Uniform Resource Identifier",            def: "A string of characters that uniquely identifies a particular resource on the internet." },
+  { abbr: "URL",   full: "Uniform Resource Locator",               def: "The address used to access a resource on the internet, a subset of URI." },
+  { abbr: "UX",    full: "User Experience",                        def: "The overall experience a person has when interacting with a product or service." },
+  { abbr: "VM",    full: "Virtual Machine",                        def: "A software emulation of a physical computer that runs an operating system and applications." },
+  { abbr: "VPN",   full: "Virtual Private Network",                def: "A service that encrypts your internet traffic and masks your IP address for privacy and security." },
+  { abbr: "XML",   full: "Extensible Markup Language",             def: "A markup language that defines rules for encoding documents in a format readable by humans and machines." },
+  { abbr: "YAML",  full: "YAML Ain't Markup Language",             def: "A human-readable data serialization format commonly used for configuration files." },
+];
+
+function escape(str) {
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function highlight(text, query) {
+  if (!query) return escape(text);
+  const safe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return escape(text).replace(new RegExp(safe, 'gi'), m => `<mark>${m}</mark>`);
+}
+
+function render(query) {
+  const q = query.trim().toLowerCase();
+  const filtered = terms.filter(t =>
+    t.abbr.toLowerCase().includes(q) ||
+    t.full.toLowerCase().includes(q) ||
+    t.def.toLowerCase().includes(q)
+  );
+
+  const list = document.getElementById('list');
+  const count = document.getElementById('count');
+
+  count.textContent = `${filtered.length} of ${terms.length} terms`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="no-results">No terms match your search.</p>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => `
+    <div class="term-card">
+      <span class="abbr">${highlight(t.abbr, query)}</span>
+      <span class="full-name">${highlight(t.full, query)}</span>
+      <span class="definition">${highlight(t.def, query)}</span>
+    </div>
+  `).join('');
+}
+
+render('');
+
+document.getElementById('search').addEventListener('input', e => render(e.target.value));
+</script>
+</body>
+</html>
