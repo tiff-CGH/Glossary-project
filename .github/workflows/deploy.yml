@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - claude/deploy-github-pages-w0bZ3
   workflow_dispatch:
 
 permissions:
